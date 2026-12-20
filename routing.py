@@ -1,4 +1,4 @@
-import json, math, bisect, itertools
+import json, math, bisect, itertools, unicodedata
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode
 
@@ -7,13 +7,31 @@ def fetch(url, **params):
     with urlopen(req,timeout=12) as stream:
         return json.load(stream)
 
+def _place_key(value):
+    value=unicodedata.normalize('NFKD',str(value or '').casefold())
+    return ' '.join(''.join(ch for ch in value if not unicodedata.combining(ch)).split())
+
 def places(name):
     if not 2<=len(name)<=70:
         return []
     data=fetch('https://geocoding-api.open-meteo.com/v1/search',name=name,countryCode='IN',count=10)
-    return [dict(label=', '.join(filter(None,[p['name'],p.get('admin2'),p.get('admin1')])),
-                 coords=[p['longitude'],p['latitude']]) for p in data.get('results',[])
-                 if p.get('country_code')=='IN' and p.get('feature_code','').startswith(('PPL','ADM'))]
+    results=[p for p in data.get('results',[])
+             if p.get('country_code')=='IN' and p.get('feature_code','').startswith(('PPL','ADM'))]
+    exact=[p for p in results if ' '.join(str(p.get('name','')).casefold().split())==' '.join(name.casefold().split())]
+    if not exact:
+        exact=[p for p in results if _place_key(p.get('name'))==_place_key(name)]
+    if exact:
+        results=exact
+    places=[]
+    seen=set()
+    for p in results:
+        label=', '.join(filter(None,[p.get('name'),p.get('admin2'),p.get('admin1')]))
+        coords=[p['longitude'],p['latitude']]
+        key=(label,round(coords[0],5),round(coords[1],5))
+        if key not in seen:
+            seen.add(key)
+            places.append(dict(label=label,coords=coords))
+    return places
 
 def coords(raw,n):
     if len(raw)>650:
