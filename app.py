@@ -19,6 +19,9 @@ def response(status, data):
 ROUTES=json.loads(Path(__file__).with_name('routes.json').read_text())
 HOME=Path(__file__).with_name('index.html').read_text(encoding='utf8')
 PLANNER=Path(__file__).with_name('planner.html').read_text(encoding='utf8')
+style=Path(__file__).with_name('dashboard.css').read_text(encoding='utf8')
+HOME=HOME.replace('/*DASHBOARD*/',style)
+PLANNER=PLANNER.replace('/*DASHBOARD*/',style)
 def journey(routes=ROUTES):
     points=[p for route in routes for p in route['points']]
     params=urlencode(dict(latitude=','.join(str(p[1]) for p in points),longitude=','.join(str(p[0]) for p in points),hourly='visibility',timezone='Asia/Kolkata',forecast_days=4))
