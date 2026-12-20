@@ -662,43 +662,38 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 </style>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b151e;color:#f2f7fa;font:16px/1.5 system-ui}main{max-width:1150px;margin:auto;padding:24px 4%}
-header,form,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-a,em{color:#81edce;font-style:normal}header{padding-bottom:20px;border-bottom:1px solid #34434e}strong{font-size:21px;letter-spacing:-.7px}
-h1{font-size:clamp(32px,5vw,55px);letter-spacing:-.055em;margin:22px 0 0}p,small,footer,label{color:#b4c6d2}p{margin:3px 0 18px}
-form,section,aside{background:#132430;border:1px solid #304450;border-radius:18px;padding:18px}form{align-items:end}
-label{font-size:14px;flex:1;min-width:125px}input,select,button{font:inherit;color:inherit;background:#0d1b25;border:1px solid #516572;border-radius:10px;padding:11px;cursor:pointer}
-input,select{display:block;width:100%;color:white;font-size:16px;margin-top:5px;color-scheme:dark}button{min-height:48px}form button,button[aria-pressed=true]{background:#81edce;color:#082722;font-weight:650}
-:focus-visible{outline:3px solid #ffcb79;outline-offset:2px}
-#grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin:16px 0}section,aside{min-width:0}h2{font-size:19px;margin:0 0 12px}
-#map{height:340px;border-radius:12px;background:#263c49;margin:12px 0}#list button{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;text-align:left;font-size:14px;margin:6px 0;gap:6px}
-#list{max-height:370px;overflow:auto}#list span:last-child{text-align:right}#msg{margin:18px 0;font-size:18px}nav{justify-content:start}footer,details{font-size:14px;margin:16px 0}summary{cursor:pointer}li{margin:5px 0}
-@media(max-width:760px){#grid{grid-template-columns:1fr}form button{width:100%}#map{height:270px}section,aside{padding:12px}}
-#map{isolation:isolate;touch-action:none}#map .leaflet-control-zoom a{color:#123}#map .leaflet-popup-content{color:#132430}.pin{display:grid;place-items:center;background:#fff;color:#123;border:2px solid #0a3142;border-radius:50%;font:bold 13px system-ui}.town{background:#112531;color:white;border:none;font-weight:bold}.town:before{display:none}#checkpoints{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}#checkpoints button{flex:1;padding:5px;min-width:32px}#tileNote{color:#ffd197}
-</style>
-<main><header><strong><em>≋</em> FogWindow</strong><a href="/city">City forecasts ↗</a></header>
-<h1>Plan a clearer <em>journey.</em></h1>
-<p>Compare departure times along a driving route in India. All times in IST.</p>
-<form id="find"><label>From<input id="origin" required value="Phaltan" minlength="2" maxlength="70"></label>
+<style>/*DASHBOARD*/</style>
+<main><header><strong><svg viewBox="0 0 24 24" fill="none" stroke="#c8f477" stroke-width="1.7" stroke-linecap="round"><path d="M3 8h12a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2 2 0 1 1-2 2M5 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg>FogWindow</strong><nav><a href="/demo">Compare two routes ↗</a><a href="/city">City forecasts ↗</a></nav></header>
+<div class="intro row"><div><div class="eyebrow">⇄ &nbsp; Visibility trip planner</div>
+<h1><span id="startTown">Phaltan</span> <em>→</em> <span id="endTown">Pune</span></h1>
+<p>Compare departure times and forecast visibility along your route.</p></div>
+<div id="snapshot" hidden><div class="eyebrow">◷ Forecast snapshot</div><div id="stamp"></div></div></div>
+<div class="card"><div class="row"><h2>Trip settings</h2><small>All times in IST</small></div><form id="find"><label>From<input id="origin" required value="Phaltan" minlength="2" maxlength="70"></label>
 <label>To<input id="destination" required value="Pune" minlength="2" maxlength="70"></label><button>Find places</button></form>
-<p><a href="/demo">Open the two-route Phaltan → Pune demo ↗</a></p>
-<form id="plan">
+<form id="plan" class="dynamic">
 <label>Starting town<select id="from"></select></label><label>Destination<select id="to"></select></label>
 <label>Arrival date<select id="day"></select></label>
 <label>Arrive by<input type="time" id="end" required value="09:30"></label>
 <label>Extra minutes<input id="buffer" type="number" min="0" max="240" required value="30"></label>
-<button>Compare trips</button></form>
+<button>Compare trips  →</button></form>
 <small>City centres · 5–650 km by road · Travel time excludes live traffic. Add time for likely delays.</small>
+</div>
 <div id="msg" role="status"></div>
 <div id="grid" hidden style="display:none">
-<section><h2>Departure options</h2>
-<p id="route"></p><small>Leave → Arrive · Minutes below 1 km</small><div id="list"></div></section>
-<aside><h2 id="trip"></h2><div id="map" aria-label="Route map. Drag to pan and scroll or pinch to zoom."></div>
-<nav><button id="fit">Fit route</button><small>Pick a checkpoint to inspect it</small></nav>
-<div id="checkpoints"></div><small id="tileNote" role="status"></small><br><small><em>● 1 km or more</em> &nbsp; <span style="color:#ffc078">● Below 1 km</span> &nbsp; ○ Missing</small>
-<p id="detail"></p><details><summary>Eight checkpoint forecasts</summary><ol id="points"></ol></details></aside></div>
-<footer id="stamp"></footer>
+<div id="left"><div id="rec" hidden aria-live="polite">
+<div class="row"><span class="eyebrow">✓ &nbsp; Recommended departure</span><small id="winner"></small></div>
+<div class="clockrow"><div><b id="leave"></b><small id="departLabel"></small></div><em>→</em><div><b id="arrival"></b><small id="arriveLabel"></small></div><div><b id="score"></b><small>Est. below 1 km</small></div></div>
+<small id="why"></small></div>
+<section><div class="row"><h2>Departure options</h2><small id="count"></small></div>
+<p id="route"></p><div class="columns"><span>Leave</span><span>Arrive</span><span>Est. below 1 km</span></div><div id="list"></div></section></div>
+<aside><div class="row"><h2>Route visibility</h2><button id="fit">⛶ Fit route</button></div><p id="trip"></p>
+<div id="map" aria-label="Route visibility map"></div>
+<small>🟢 1 km or more &nbsp; 🟠 Below 1 km &nbsp; ○ Missing</small>
+<p id="tileNote" role="status"></p>
+<div class="row" style="margin-top:14px"><b>Inspect checkpoints</b><small>8 sampled points</small></div>
+<div id="checkpoints"></div><div id="detail" aria-live="polite"></div>
+<details><summary>Eight checkpoint forecasts</summary><ol id="points"></ol></details></aside></div>
+<p style="margin-top:20px">Forecast visibility can differ from road conditions. Check local advisories before travel.</p>
 <details><summary>How the comparison works</summary>
 <p>For your route we compare departures every 15 minutes, working back two hours from the latest departure that meets your deadline. We divide each trip into eight equal time intervals using OSRM road timings scaled to include your buffer. Each midpoint uses the nearest hourly visibility forecast. Orange segments count toward estimated minutes below 1 km. This cutoff is a comparison setting, not a safety standard.</p>
 <p>Complete trips rank by fewest minutes below 1 km, then latest departure. Missing readings exclude a trip from ranking. Weather grids can cover multiple checkpoints. Adjacent departures often share forecast hours. The map is for planning only.</p></details>
@@ -723,6 +718,26 @@ for(let i=0;i<3;i++){
 }
 let roads=[],towns=[],duration=0
 let data,trips,active=0
+function resetCard(){
+ $('snapshot').hidden=$('rec').hidden=true
+ $('count').textContent=''
+}
+function recommend(best,valid){
+ $('snapshot').hidden=false
+ $('stamp').textContent=new Date(data.fetched).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata',hour12:false})+' IST'
+ $('count').textContent=valid.length+' of '+trips.length+' complete'
+ $('msg').textContent=best?'':'Insufficient data to rank trips.'
+ if(!best)return
+ $('rec').hidden=false
+ $('winner').textContent=names[best.r]+' · '+roads[best.r].km+' km'
+ $('leave').textContent=clock(best.start)
+ $('arrival').textContent=clock(best.finish)
+ $('departLabel').textContent='Leave · '+new Date(local(best.start).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+ $('arriveLabel').textContent='Arrive · '+new Date(local(best.finish).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+ $('score').textContent=best.score+' min'
+ const diff=Math.round(valid.at(-1).exposure-best.exposure)
+ $('why').textContent=valid.length===1?'Only one trip has complete data.':diff?diff+' fewer estimated minutes below 1 km than the most exposed option.':'Similar exposure across all options. Shorter trips and later departures rank first.'
+}
 const map=L.map('map',{scrollWheelZoom:true,keyboard:true})
 const lines=L.featureGroup().addTo(map)
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
@@ -730,7 +745,7 @@ tiles.on('tileerror',()=>{$('tileNote').textContent='Some background tiles could
 tiles.addTo(map)
 let shown=-1
 function fit(){
- map.invalidateSize()
+ map.invalidateSize();map.closePopup()
  map.fitBounds(lines.getBounds(),{padding:[34,36],animate:false})
 }
 $('fit').onclick=fit
@@ -739,6 +754,20 @@ function selectTrip(t){
  $('trip').textContent=names[r]+' · '+(t.start?local(t.start).replace('T',' at '):road.km+' km')
  $('detail').textContent=!t.start?'Route preview. Compare trips to load forecasts.':t.score===null?'Incomplete forecast. Excluded from ranking.':
  'Lowest sampled visibility '+Math.min(...t.v)+' m. Estimated '+t.score+' min below 1 km.'
+ function inspect(i){
+ const m=t.v?.[i]
+ const buttons=Array.from($('checkpoints').children)
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ document.querySelectorAll('.pin').forEach((el,j)=>el.classList.toggle('chosen',i===j))
+ const heading=document.createElement('b')
+ heading.textContent='Checkpoint '+(i+1)+(t.start?' · '+clock(t.times[i])+' IST':'')
+ const value=document.createElement('b')
+ value.textContent=m==null?'No reading':(m/1000).toFixed(2)+' km visibility'
+ const row=document.createElement('div')
+ row.className='row'
+ row.append(heading,value)
+ $('detail').replaceChildren(row,t.start?'Hourly forecast · '+local(t.hours[i]).replace('T',' ')+(t.score===null?' · Incomplete trip':' · Lowest on trip '+(Math.min(...t.v)/1000).toFixed(2)+' km'):'Waiting for forecast')
+ }
  $('points').replaceChildren()
  $('checkpoints').replaceChildren()
  lines.clearLayers()
@@ -750,13 +779,14 @@ function selectTrip(t){
  const coords=seg.map(([x,y])=>[y,x])
  const popup='Checkpoint '+(i+1)+'<br>'+text
  L.polyline(coords,{color:'#112531',weight:13}).bindPopup(popup).addTo(lines)
- L.polyline(coords,{color:m==null?'#dedfe3':m<1000?'#f38a21':'#16bd9d',weight:7,dashArray:m!=null&&m<1000?'8 5':null}).bindPopup(popup).addTo(lines)
+ L.polyline(coords,{color:m==null?'#dedfe3':m<1000?'#f38a21':'#c8f477',weight:7,dashArray:m!=null&&m<1000?'8 5':null}).bindPopup(popup).addTo(lines)
  const pos=road.points[i].slice().reverse()
  const marker=L.marker(pos,{title:'Checkpoint '+(i+1),icon:L.divIcon({className:'pin',html:String(i+1),iconSize:[25,25]})}).bindPopup(popup).addTo(lines)
  const button=document.createElement('button')
  button.textContent=i+1
  button.setAttribute('aria-label','Inspect checkpoint '+(i+1))
- button.onclick=()=>{map.setView(pos,Math.max(11,map.getZoom()),{animate:false});marker.openPopup()}
+ marker.on('click',()=>inspect(i))
+ button.onclick=()=>{inspect(i);map.setView(pos,Math.max(11,map.getZoom()),{animate:false});marker.openPopup()}
  $('checkpoints').append(button)
  })
  for(const [point,name,dir] of [[road.segments[0][0],towns[0],'top'],[road.segments.at(-1).at(-1),towns[1],'bottom']]){
@@ -764,6 +794,7 @@ function selectTrip(t){
  }
  if(shown!==r)fit()
  shown=r
+ inspect(0)
 }
 function display(r,pick){
  active=r
@@ -789,7 +820,7 @@ const forms=[...document.querySelectorAll('form')]
 function busy(state){for(const f of forms)for(const c of f.elements)c.disabled=state}
 function clearTrip(){
  $('grid').style.display='none'
- $('stamp').textContent=''
+ resetCard()
  $('msg').textContent='Select Compare trips to update.'
 }
 function reset(){
@@ -828,6 +859,7 @@ async function compare(e){
  busy(true)
  const key=$('from').value+';'+$('to').value
  towns=['from','to'].map(id=>$(id).selectedOptions[0].text.split(',')[0])
+ $('startTown').textContent=towns[0];$('endTown').textContent=towns[1]
  names[0]=towns.join(' → ')
  $('msg').textContent='Finding a driving route…'
  let stage='road'
@@ -861,8 +893,8 @@ async function compare(e){
  if(!trips.length){$('msg').textContent='No time left for this trip. Choose a later arrival.';return}
  const valid=trips.filter(t=>t.score!==null).sort((a,b)=>a.exposure-b.exposure||a.duration-b.duration||b.start-a.start)
  const best=valid[0]
- $('msg').textContent=best?'Recommended: '+names[best.r]+' · Leave '+local(best.start).replace('T',' at ')+' → arrive '+local(best.finish).replace('T',' at ')+'. '+best.score+' min estimated below 1 km. '+(valid.every(t=>t.score===best.score)?'All complete options tie on visibility. Latest departure wins ties.':'Lowest estimated exposure among complete trips.'):'Insufficient forecast coverage to rank departures.'
- $('stamp').textContent='Forecast fetched '+local(Date.parse(data.fetched)).replace('T',' at ')+' IST · '+valid.length+' of '+trips.length+' options have complete data.'
+ recommend(best,valid)
+
  $('grid').hidden=false
  $('grid').style.display=''
  display(best?.r??trips[0].r,best)
@@ -873,5 +905,8 @@ async function compare(e){
 $('plan').oninput=clearTrip
 $('plan').onsubmit=compare
 reset()
-$('find').requestSubmit()
+$('from').add(new Option('Phaltan, Satara, Maharashtra','74.43177,17.99113'))
+$('to').add(new Option('Pune, Maharashtra','73.85535,18.51957'))
+$('plan').style.display=''
+$('plan').requestSubmit()
 </script></html>
