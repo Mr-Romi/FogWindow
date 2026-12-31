@@ -1,11 +1,49 @@
-import json, math, bisect, itertools, unicodedata
+import json, math, bisect, itertools, unicodedata, time, threading
+from collections import OrderedDict
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode
 
+CACHE_TTL_SECONDS = 900
+MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+MAX_CACHE_BYTES = 8 * 1024 * 1024
+MAX_CACHE_ENTRIES = 32
+_cache = OrderedDict()
+_cache_bytes = 0
+_cache_lock = threading.Lock()
+
 def fetch(url, **params):
-    req=Request(url+'?'+urlencode(params),headers={'User-Agent':'FogWindow/3.0 (student commute planner)'})
+    global _cache_bytes
+    target = url + '?' + urlencode(params)
+    now = time.monotonic()
+    with _cache_lock:
+        cached = _cache.get(target)
+        if cached is not None:
+            expires, payload = cached
+            if expires > now:
+                _cache.move_to_end(target)
+                return json.loads(payload)
+            _cache_bytes -= len(payload)
+            del _cache[target]
+
+    req=Request(target,headers={'User-Agent':'FogWindow/3.0 (student commute planner)'})
     with urlopen(req,timeout=12) as stream:
-        return json.load(stream)
+        payload = stream.read(MAX_RESPONSE_BYTES + 1)
+    if len(payload) > MAX_RESPONSE_BYTES:
+        raise ValueError('Upstream response is too large.')
+    data = json.loads(payload)
+
+    if len(payload) <= MAX_CACHE_BYTES:
+        with _cache_lock:
+            previous = _cache.pop(target, None)
+            if previous is not None:
+                _cache_bytes -= len(previous[1])
+            while _cache and (_cache_bytes + len(payload) > MAX_CACHE_BYTES
+                              or len(_cache) >= MAX_CACHE_ENTRIES):
+                _, (_, evicted) = _cache.popitem(last=False)
+                _cache_bytes -= len(evicted)
+            _cache[target] = (time.monotonic() + CACHE_TTL_SECONDS, payload)
+            _cache_bytes += len(payload)
+    return data
 
 def _place_key(value):
     value=unicodedata.normalize('NFKD',str(value or '').casefold())
@@ -41,8 +79,18 @@ def coords(raw,n):
         raise ValueError
     return pts
 
+def _great_circle_km(a, b):
+    lon1, lat1 = map(math.radians, a)
+    lon2, lat2 = map(math.radians, b)
+    dlon, dlat = lon2 - lon1, lat2 - lat1
+    h = (math.sin(dlat / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(min(1.0, h)))
+
 def route(raw):
     a,b=coords(raw,2)
+    if _great_circle_km(a, b) > 660:
+        raise ValueError('Route endpoints are too far apart.')
     path=';'.join(f'{x:.6f},{y:.6f}' for x,y in [a,b])
     d=fetch('https://router.project-osrm.org/route/v1/driving/'+path,overview='full',geometries='geojson',annotations='duration')
     if any(p['distance']>5000 for p in d['waypoints']):
