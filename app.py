@@ -28,8 +28,10 @@ RATE_WINDOW_SECONDS = 60
 RATE_MAX_CLIENTS = 4096
 _rate_lock = threading.Lock()
 _rate_buckets = {}
+_rate_window = None
 
 def allowed(event):
+    global _rate_window
     request_context = event.get('requestContext') or {}
     client_ip = (request_context.get('http') or {}).get('sourceIp')
     if not client_ip:
@@ -37,10 +39,9 @@ def allowed(event):
     client_ip = client_ip or 'local'
     window = int(time.monotonic() // RATE_WINDOW_SECONDS)
     with _rate_lock:
-        expired = [ip for ip, (seen_window, _) in _rate_buckets.items()
-                   if seen_window != window]
-        for ip in expired:
-            del _rate_buckets[ip]
+        if _rate_window != window:
+            _rate_buckets.clear()
+            _rate_window = window
         bucket = _rate_buckets.get(client_ip)
         if bucket is None:
             if len(_rate_buckets) >= RATE_MAX_CLIENTS:
