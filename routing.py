@@ -79,8 +79,18 @@ def coords(raw,n):
         raise ValueError
     return pts
 
+def _great_circle_km(a, b):
+    lon1, lat1 = map(math.radians, a)
+    lon2, lat2 = map(math.radians, b)
+    dlon, dlat = lon2 - lon1, lat2 - lat1
+    h = (math.sin(dlat / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(min(1.0, h)))
+
 def route(raw):
     a,b=coords(raw,2)
+    if _great_circle_km(a, b) > 660:
+        raise ValueError('Route endpoints are too far apart.')
     path=';'.join(f'{x:.6f},{y:.6f}' for x,y in [a,b])
     d=fetch('https://router.project-osrm.org/route/v1/driving/'+path,overview='full',geometries='geojson',annotations='duration')
     if any(p['distance']>5000 for p in d['waypoints']):
