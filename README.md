@@ -31,6 +31,10 @@ Open http://127.0.0.1:8080/ in a browser.
 ## Deploy
 Zip the files at the repository root with app.py at the top level. Upload to AWS Lambda using Python 3.12, handler app.handler and a 20-second timeout. Configure a Function URL. A public URL allows anyone to invoke the function and can incur charges.
 
+## Abuse and cost controls
+
+The handler limits each source IP to 20 requests per minute per warm Lambda instance. Upstream JSON responses are capped at 2 MiB and cached for 15 minutes, with a 32-entry / 8 MiB cache per instance. These controls reduce repeat work but are not shared across Lambda instances, so they do not enforce a global quota. For a public deployment, set reserved concurrency (5 is a reasonable starting point to review against expected traffic), configure a billing alert, and use API Gateway throttling or CloudFront with AWS WAF for shared edge limits.
+
 ## Credits and licences
 Town lookup via Open-Meteo and [GeoNames](https://www.geonames.org/). Leaflet is bundled with its licence.
 
